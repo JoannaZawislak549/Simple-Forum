@@ -23,10 +23,9 @@ public class ViewTopic {
     public ViewTopic(Topic topic) {
         this.id = topic.getId();
         this.title = topic.getTitle();
-        this.author = topic.getAuthor();
+        this.author = topic.getAuthor().getLogin();
         this.date = topic.getDate();
         this.formattedDate = topic.getDate().format(formatter);
     }
 
 }
-

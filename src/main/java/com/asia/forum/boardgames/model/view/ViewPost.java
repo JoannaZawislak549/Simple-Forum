@@ -23,8 +23,8 @@ public class ViewPost {
 
     public ViewPost(Post post) {
         this.id = post.getId();
-        this.topicId = post.getTopicId();
-        this.author = post.getAuthor();
+        this.topicId = post.getTopic().getId();
+        this.author = post.getAuthor().getLogin();
         this.content = post.getContent();
         this.date = post.getDate();
         this.formattedDate = post.getDate().format(formatter);

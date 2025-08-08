@@ -30,8 +30,8 @@ public class CommonController {
         User loggedUser = (User) session.getAttribute("user");
         boolean isLogged = (loggedUser != null);
 
-        if (!isLogged) {
-            topics = topics.subList(0, 1);
+        if (!isLogged && !topics.isEmpty()) {
+            topics = topics.subList(0, Math.min(1, topics.size()));
         }
 
         model.addAttribute("topics", topics);

@@ -79,7 +79,7 @@ public class ContentController {
         }
 
         Post post = this.contentService.getPost(topicId, postId);
-        if (post != null && post.getAuthor().equals(user.getLogin())) {
+        if (post != null && post.getAuthor().getLogin().equals(user.getLogin())) {
             this.contentService.updatePost(topicId, postId, content);
         }
         return "redirect:/topics/" + topicId;
@@ -95,7 +95,7 @@ public class ContentController {
         }
 
         Post post = this.contentService.getPost(topicId, postId);
-        if (post != null && post.getAuthor().equals(user.getLogin())) {
+        if (post != null && post.getAuthor().getLogin().equals(user.getLogin())) {
             this.contentService.deletePost(topicId, postId);
         }
         return "redirect:/topics/" + topicId;
@@ -112,7 +112,7 @@ public class ContentController {
         }
 
         Post post = this.contentService.getPost(topicId, postId);
-        if (post == null || !post.getAuthor().equals(user.getLogin())) {
+        if (post == null || !post.getAuthor().getLogin().equals(user.getLogin())) {
             return "redirect:/topics/" + topicId;
         }
 

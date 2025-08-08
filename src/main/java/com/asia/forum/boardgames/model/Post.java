@@ -1,5 +1,6 @@
 package com.asia.forum.boardgames.model;
 
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -10,10 +11,17 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @ToString
 @EqualsAndHashCode
+@Entity(name = "tpost")
 public class Post {
+    @Id
+    @GeneratedValue(strategy= GenerationType.IDENTITY)
     private int id;
-    private int topicId;
-    private String author;
+    @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @JoinColumn(name = "topic_id")
+    private Topic topic;
+    @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @JoinColumn(name = "user_id")
+    private User author;
     private String content;
     private LocalDateTime date;
 

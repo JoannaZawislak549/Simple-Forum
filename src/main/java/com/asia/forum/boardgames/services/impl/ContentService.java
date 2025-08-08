@@ -1,9 +1,10 @@
 package com.asia.forum.boardgames.services.impl;
 
-import com.asia.forum.boardgames.dao.IPostDAO;
-import com.asia.forum.boardgames.dao.ITopicDAO;
+import com.asia.forum.boardgames.dao.IPostDAO2;
+import com.asia.forum.boardgames.dao.ITopicDAO2;
 import com.asia.forum.boardgames.model.Post;
 import com.asia.forum.boardgames.model.Topic;
+import com.asia.forum.boardgames.model.User;
 import com.asia.forum.boardgames.model.view.ViewPost;
 import com.asia.forum.boardgames.model.view.ViewTopic;
 import com.asia.forum.boardgames.services.IContentService;
@@ -16,31 +17,27 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class ContentService implements IContentService {
-    private final ITopicDAO topicDAO;
-    private final IPostDAO postDAO;
+    private final ITopicDAO2 topicDAO;
+    private final IPostDAO2 postDAO;
     @Autowired
     private HttpSession session;
 
     @Override
     public List<ViewTopic> showSortedTopicsByLastPost() {
-        List<Topic> topics = this.topicDAO.getAllTopics();
+        List<Topic> topics = this.topicDAO.getAll();
 
         // Sort topics by the date of the latest post in each topic
         topics.sort((topic1, topic2) -> {
-            LocalDateTime date1 = this.postDAO.getLatestPostForTopicId(topic1.getId()).getDate();
-            LocalDateTime date2 = this.postDAO.getLatestPostForTopicId(topic2.getId()).getDate();
+            Optional<Post> latestPost1 = this.postDAO.getLatestPostForTopicId(topic1.getId());
+            Optional<Post> latestPost2 = this.postDAO.getLatestPostForTopicId(topic2.getId());
 
-            // If post date is null (no post in topic), use the topic's creation date
-            if(date1 == null) {
-                date1 = topic1.getDate();
-            }
-            if(date2 == null) {
-                date2 = topic2.getDate();
-            }
+            LocalDateTime date1 = latestPost1.map(Post::getDate).orElse(topic1.getDate());
+            LocalDateTime date2 = latestPost2.map(Post::getDate).orElse(topic2.getDate());
 
             return date2.compareTo(date1);
         });
@@ -50,7 +47,8 @@ public class ContentService implements IContentService {
 
     @Override
     public ViewTopic getTopicById(int id) {
-        return new ViewTopic(this.topicDAO.getTopicById(id));
+        Optional<Topic> topic = this.topicDAO.getById(id);
+        return topic.map(ViewTopic::new).orElse(null);
     }
 
     @Override
@@ -60,12 +58,28 @@ public class ContentService implements IContentService {
 
     @Override
     public Topic createTopic(String title, String author) {
-        return this.topicDAO.createTopic(title, author);
+        User user = (User) session.getAttribute("user");
+        Topic topic = new Topic();
+        topic.setTitle(title);
+        topic.setAuthor(user);
+        topic.setDate(LocalDateTime.now());
+        return this.topicDAO.mergeTopic(topic).orElse(null);
     }
 
     @Override
     public Post createReply(String content, int topicId, String author) {
-        return this.postDAO.createPost(content, topicId, author);
+        User user = (User) session.getAttribute("user");
+        Optional<Topic> topicOpt = this.topicDAO.getById(topicId);
+
+        if (topicOpt.isPresent()) {
+            Post post = new Post();
+            post.setTopic(topicOpt.get());
+            post.setAuthor(user);
+            post.setContent(content);
+            post.setDate(LocalDateTime.now());
+            return this.postDAO.mergePost(post).orElse(null);
+        }
+        return null;
     }
 
     @Override
@@ -85,7 +99,7 @@ public class ContentService implements IContentService {
         matchedTopics.addAll(this.topicDAO.findTopicsByTitleContaining(query));
 
         // Search in post content
-        for (Topic topic : this.topicDAO.getAllTopics()) {
+        for (Topic topic : this.topicDAO.getAll()) {
             if (!matchedTopics.contains(topic) && this.postDAO.hasPostsContaining(topic.getId(), query)) {
                 matchedTopics.add(topic);
             }
@@ -106,7 +120,7 @@ public class ContentService implements IContentService {
 
     @Override
     public Post getPost(int topicId, int postId) {
-        return this.postDAO.getPost(topicId, postId);
+        return this.postDAO.getPost(topicId, postId).orElse(null);
     }
 
     @Override
@@ -117,5 +131,23 @@ public class ContentService implements IContentService {
     @Override
     public List<ViewPost> getPostsByAuthor(String author) {
         return convertToViewPosts(this.postDAO.getPostsByAuthor(author));
+    }
+
+    public List<ViewTopic> convertToViewTopics(List<Topic> topics) {
+        List<ViewTopic> viewTopics = new ArrayList<>();
+        for (Topic topic : topics) {
+            viewTopics.add(new ViewTopic(topic));
+        }
+        return viewTopics;
+    }
+
+    public List<ViewPost> convertToViewPosts(List<Post> posts) {
+        List<ViewPost> viewPosts = new ArrayList<>();
+        if (posts != null) {
+            for (Post post : posts) {
+                viewPosts.add(new ViewPost(post));
+            }
+        }
+        return viewPosts;
     }
 }
