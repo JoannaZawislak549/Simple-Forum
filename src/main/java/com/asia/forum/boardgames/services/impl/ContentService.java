@@ -1,7 +1,7 @@
 package com.asia.forum.boardgames.services.impl;
 
-import com.asia.forum.boardgames.dao.IPostDAO2;
-import com.asia.forum.boardgames.dao.ITopicDAO2;
+import com.asia.forum.boardgames.dao.IPostDAO;
+import com.asia.forum.boardgames.dao.ITopicDAO;
 import com.asia.forum.boardgames.model.Post;
 import com.asia.forum.boardgames.model.Topic;
 import com.asia.forum.boardgames.model.User;
@@ -22,8 +22,8 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class ContentService implements IContentService {
-    private final ITopicDAO2 topicDAO;
-    private final IPostDAO2 postDAO;
+    private final ITopicDAO topicDAO;
+    private final IPostDAO postDAO;
     @Autowired
     private HttpSession session;
 

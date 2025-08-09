@@ -1,6 +1,6 @@
 package com.asia.forum.boardgames.services.impl;
 
-import com.asia.forum.boardgames.dao.IUserDAO2;
+import com.asia.forum.boardgames.dao.IUserDAO;
 import com.asia.forum.boardgames.model.User;
 import com.asia.forum.boardgames.services.IUserService;
 import com.asia.forum.boardgames.exceptions.LoginTakenException;
@@ -14,7 +14,7 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class UserService implements IUserService {
-    private final IUserDAO2 userDAO;
+    private final IUserDAO userDAO;
 
     @Override
     public void updateLogin(User user, String newLogin) throws LoginTakenException {

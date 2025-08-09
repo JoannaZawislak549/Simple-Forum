@@ -1,6 +1,6 @@
 package com.asia.forum.boardgames.dao.impl.hibernate;
 
-import com.asia.forum.boardgames.dao.ITopicDAO2;
+import com.asia.forum.boardgames.dao.ITopicDAO;
 import com.asia.forum.boardgames.model.Topic;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.Session;
@@ -14,7 +14,7 @@ import java.util.Optional;
 @Repository
 @RequiredArgsConstructor
 @Primary
-public class TopicDAO implements ITopicDAO2 {
+public class TopicDAO implements ITopicDAO {
     private final SessionFactory sessionFactory;
 
     private final String GET_BY_ID_HQL = "FROM com.asia.forum.boardgames.model.Topic WHERE id = :id";
@@ -27,6 +27,14 @@ public class TopicDAO implements ITopicDAO2 {
         Session session = this.sessionFactory.openSession();
         try {
             session.beginTransaction();
+            if (topic.getPosts() != null) {
+                topic.getPosts().forEach(post -> post.setTopic(topic));
+            }
+
+            if (topic.getPosts() != null) {
+                topic.getPosts().forEach(post -> post.setTopic(topic));
+            }
+
             Topic mergedTopic = session.merge(topic);
             session.getTransaction().commit();
             return Optional.of(mergedTopic);

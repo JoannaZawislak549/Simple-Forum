@@ -1,6 +1,6 @@
 package com.asia.forum.boardgames.services.impl;
 
-import com.asia.forum.boardgames.dao.IUserDAO2;
+import com.asia.forum.boardgames.dao.IUserDAO;
 import com.asia.forum.boardgames.exceptions.LoginTakenException;
 import com.asia.forum.boardgames.model.User;
 import com.asia.forum.boardgames.services.IAuthenticationService;
@@ -15,7 +15,7 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class AuthenticationService implements IAuthenticationService {
-    private final IUserDAO2 userDAO;
+    private final IUserDAO userDAO;
 
     @Autowired
     private HttpSession session;

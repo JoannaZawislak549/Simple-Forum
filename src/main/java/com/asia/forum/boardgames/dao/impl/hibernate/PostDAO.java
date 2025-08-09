@@ -1,6 +1,6 @@
 package com.asia.forum.boardgames.dao.impl.hibernate;
 
-import com.asia.forum.boardgames.dao.IPostDAO2;
+import com.asia.forum.boardgames.dao.IPostDAO;
 import com.asia.forum.boardgames.model.Post;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.Session;
@@ -14,7 +14,7 @@ import java.util.Optional;
 @Repository
 @RequiredArgsConstructor
 @Primary
-public class PostDAO implements IPostDAO2 {
+public class PostDAO implements IPostDAO {
     private final SessionFactory sessionFactory;
 
     private final String GET_BY_ID_HQL = "FROM com.asia.forum.boardgames.model.Post WHERE id = :id";
@@ -82,19 +82,19 @@ public class PostDAO implements IPostDAO2 {
         Session session = this.sessionFactory.openSession();
         try {
             session.beginTransaction();
-
+            
             Post post = session.createQuery("FROM com.asia.forum.boardgames.model.Post WHERE id = :postId AND topic.id = :topicId", Post.class)
                     .setParameter("postId", postId)
                     .setParameter("topicId", topicId)
                     .uniqueResult();
-
+            
             if (post != null) {
                 post.setContent(newContent);
                 Post updatedPost = session.merge(post);
                 session.getTransaction().commit();
                 return Optional.of(updatedPost);
             }
-
+            
             session.getTransaction().rollback();
             return Optional.empty();
         } catch (Exception e) {
@@ -110,18 +110,18 @@ public class PostDAO implements IPostDAO2 {
         Session session = this.sessionFactory.openSession();
         try {
             session.beginTransaction();
-
+            
             Post post = session.createQuery("FROM com.asia.forum.boardgames.model.Post WHERE id = :postId AND topic.id = :topicId", Post.class)
                     .setParameter("postId", postId)
                     .setParameter("topicId", topicId)
                     .uniqueResult();
-
+            
             if (post != null) {
                 session.remove(post);
                 session.getTransaction().commit();
                 return Optional.of(post);
             }
-
+            
             session.getTransaction().rollback();
             return Optional.empty();
         } catch (Exception e) {
